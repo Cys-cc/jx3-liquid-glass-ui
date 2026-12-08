@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JX3 Liquid Glass UI · 22 门派与双层全景名片嵌合预览</title>
+  <link rel="stylesheet" href="./liquid-glass-tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0f172a;
+      padding: 24px;
+      font-family: var(--jx3-font-sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .toolbar {
+      width: 1440px;
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .toolbar select, .toolbar input[type="file"], .toolbar label {
+      font-size: 14px;
+    }
+    .toolbar select {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .card-frame {
+      width: 1440px;
+      max-width: 100%;
+      border-radius: 30px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+    }
+    .title-panel {
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .title-left { display: flex; align-items: center; gap: 14px; }
+    .eyebrow { font-size: 13px; color: var(--sect-text-secondary); margin-bottom: 4px; }
+    .role-title { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 12px; }
+    .meta-sub { font-size: 14px; color: var(--sect-text-muted); margin-top: 6px; }
+    .score-big { font-size: 40px; font-weight: 800; text-align: right; line-height: 1; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .kpi-tile { padding: 18px 20px; }
+    .kpi-label { font-size: 13px; color: var(--sect-text-secondary); display: flex; align-items: center; gap: 6px; }
+    .kpi-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--sect-accent); }
+    .kpi-val { font-size: 32px; font-weight: 700; margin: 10px 0 6px; }
+    .kpi-sub { font-size: 13px; color: var(--sect-text-muted); }
+    .progress-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); margin-top: 10px; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 999px; background: var(--sect-accent); }
+    .main-panel { margin-top: 20px; padding: 22px 26px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-title { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+    .row-card { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .row-title { font-size: 17px; font-weight: 600; }
+    .row-sub { font-size: 13px; color: var(--sect-text-muted); margin-top: 4px; }
+    .dots { display: flex; align-items: center; gap: 6px; }
+    .dot-on { width: 11px; height: 11px; border-radius: 999px; background: #34C759; }
+    .dot-off { width: 11px; height: 11px; border-radius: 999px; border: 2px solid var(--sect-text-muted); }
+    .footer-pill {
+      margin: 18px auto 0;
+      width: fit-content;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--sect-text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <label>门派 / 心法：
+      <select id="sectSelect"></select>
+    </label>
+    <label>上传角色名片预览：
+      <input id="portraitInput" type="file" accept="image/*" />
+    </label>
+    <span style="opacity:.75">提示：Playwright 可直接对 <code>#cardStage</code> 截图输出高清机器人卡片</span>
+  </div>
+
+  <div id="cardStage" class="card-frame jx3-card-stage" data-sect="七秀">
+    <!-- Layer 1: 人物全景景深氛围背景 -->
+    <div class="jx3-portrait-ambient" id="ambientWrap" style="display:none">
+      <img id="ambientImg" alt="" />
+    </div>
+    <!-- Layer 2: 放大清晰人物主体无边框嵌合 -->
+    <div class="jx3-portrait-hero" id="heroWrap" style="display:none">
+      <img id="heroImg" alt="" />
+    </div>
+
+    <!-- Layer 3: Apple Liquid Glass 前景卡片 -->
+    <div class="jx3-card-content">
+      <div class="jx3-hero-header-grid">
+        <div aria-hidden="true" style="min-height: 360px;"></div>
+        <div class="jx3-hero-right-stack">
+          <div class="jx3-glass-panel title-panel">
+            <div class="title-left">
+              <span class="jx3-accent-bar" style="height:54px"></span>
+              <div>
+                <div class="eyebrow">电信区 · 示例区服 · 角色全景档案</div>
+                <div class="role-title">
+                  <span>示例侠士</span>
+                  <span class="jx3-sect-pill" id="sectPill">七秀 · 云裳樱雪</span>
+                </div>
+                <div class="meta-sub">已同步角色名片 · 双层全景氛围背景 + Liquid Glass 折射</div>
+              </div>
+            </div>
+            <div>
+              <div class="score-big">2,468</div>
+              <div class="meta-sub" style="text-align:right">3v3 · 13 段</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="jx3-glass-panel kpi-tile">
+              <div class="kpi-label"><span class="kpi-dot"></span>江湖资历</div>
+              <div class="kpi-val">142,680</div>
+              <div class="kpi-sub">全服前 18% · 可追缺口 +58,420</div>
+              <div class="progress-track"><div class="progress-bar" style="width:68%"></div></div>
+            </div>
+            <div class="jx3-glass-panel kpi-tile">
+              <div class="kpi-label"><span class="kpi-dot"></span>奇遇收录</div>
+              <div class="kpi-val">42 项</div>
+              <div class="kpi-sub">绝世 7 · 世界 16 · 宠物 19</div>
+              <div class="progress-track"><div class="progress-bar" style="width:54%"></div></div>
+            </div>
+            <div class="jx3-glass-panel kpi-tile">
+              <div class="kpi-label"><span class="kpi-dot"></span>本周团本进度</div>
+              <div class="kpi-val">31 / 46</div>
+              <div class="kpi-sub">已通关 4 本 · 进行中 2 本</div>
+              <div class="progress-track"><div class="progress-bar" style="width:67%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="jx3-glass-panel main-panel">
+        <div class="section-head">
+          <div class="section-title"><span class="jx3-accent-bar"></span>本周团队秘境进度（双列 Bento 防压糊）</div>
+          <span class="meta-sub">实心圆点 = 已击杀 · 空心圆环 = 未击杀</span>
+        </div>
+        <div class="jx3-bento-2col">
+          <div class="jx3-glass-subpanel row-card">
+            <div><div class="row-title">一之窟 · 25人英雄</div><div class="row-sub">已通关 · 6 / 6 首领</div></div>
+            <div class="dots"><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span></div>
+          </div>
+          <div class="jx3-glass-subpanel row-card">
+            <div><div class="row-title">冷龙峰 · 25人英雄</div><div class="row-sub">进行中 · 4 / 5 首领</div></div>
+            <div class="dots"><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-off"></span></div>
+          </div>
+          <div class="jx3-glass-subpanel row-card">
+            <div><div class="row-title">九老洞 · 25人英雄</div><div class="row-sub">进行中 · 3 / 6 首领</div></div>
+            <div class="dots"><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-off"></span><span class="dot-off"></span><span class="dot-off"></span></div>
+          </div>
+          <div class="jx3-glass-subpanel row-card">
+            <div><div class="row-title">西津渡 · 25人英雄</div><div class="row-sub">已通关 · 6 / 6 首领</div></div>
+            <div class="dots"><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span><span class="dot-on"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="jx3-glass-subpanel footer-pill">JX3 Liquid Glass UI · 22 门派色板 + 双层全景名片嵌合示例</div>
+    </div>
+  </div>
+
+  <script>
+    const SECTS = [
+      ["七秀", "七秀 · 云裳樱雪"], ["藏剑", "藏剑 · 西湖鎏金"], ["纯阳", "纯阳 · 太虚雪霁"],
+      ["紫霞功", "气纯 · 紫霞星轨"], ["太虚剑意", "剑纯 · 太虚霜锋"], ["长歌", "长歌 · 青莲长风"],
+      ["蓬莱", "蓬莱 · 东海云涛"], ["北天药宗", "药宗 · 素问灵芝"], ["万灵山庄", "万灵 · 翠林玄羽"],
+      ["段氏", "段氏 · 苍山雪玉"], ["少林", "少林 · 禅意金莲"], ["大侠", "江湖 · 初入武林"],
+      ["明教", "明教 · 大漠圣火"], ["万花", "万花 · 墨韵幽兰"], ["唐门", "唐门 · 蜀中玄机"],
+      ["苍云", "苍云 · 玄甲孤城"], ["霸刀", "霸刀 · 北傲寒霜"], ["凌雪阁", "凌雪阁 · 隐龙绯刃"],
+      ["衍天宗", "衍天宗 · 星垂太乙"], ["刀宗", "刀宗 · 沧海孤锋"], ["天策", "天策 · 东都赤枪"],
+      ["五毒", "五毒 · 苗疆暮紫"], ["丐帮", "丐帮 · 君山烈酒"], ["无相楼", "无相楼 · 幻影流霓"]
+    ];
+    const select = document.getElementById("sectSelect");
+    const stage = document.getElementById("cardStage");
+    const pill = document.getElementById("sectPill");
+    SECTS.forEach(([key, label]) => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = label;
+      select.appendChild(opt);
+    });
+    select.addEventListener("change", () => {
+      const key = select.value;
+      stage.setAttribute("data-sect", key);
+      const found = SECTS.find(([k]) => k === key);
+      pill.textContent = found ? found[1] : key;
+    });
+    document.getElementById("portraitInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      document.getElementById("ambientImg").src = url;
+      document.getElementById("heroImg").src = url;
+      document.getElementById("ambientWrap").style.display = "block";
+      document.getElementById("heroWrap").style.display = "block";
+    });
+  </script>
+</body>
+</html>
