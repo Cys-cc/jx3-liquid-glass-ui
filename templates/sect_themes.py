@@ -4,7 +4,9 @@
 
 核心导出：
 - `SECT_UI_PROFILES`（22 门派）与 `KUNGFU_UI_PROFILES`（紫霞功 / 太虚剑意）
+- `SCHOOL_ICON_URL_MAP`（22 门派官方图标 URL）与 `KUNGFU_ICON_URL_MAP`（33 心法官方图标 URL）
 - `resolve_sect_ui_profile(name)`：按门派/心法/别名解析主题配置
+- `resolve_sect_icon_url(name)` / `resolve_school_icon_url(name)`：按门派/心法/别名解析官方图标 URL
 - `contrast_text_for_rgb(rgb)`：按 WCAG 相对亮度动态返回 `#111827` 或 `#FFFFFF`
 - `build_sect_backdrop(size, profile)`：生成门派渐变 + 意境光晕底图（含刀宗双蓝特化）
 - `composite_role_portrait_blend(canvas, profile, ...)`：
@@ -869,6 +871,179 @@ _KUNGFU_PROFILE_ALIASES: dict[str, str] = {
     "太虚": "太虚剑意",
 }
 
+_SCHOOL_FORCE_ID_MAP: dict[str, int] = {
+    "大侠": 0,
+    "少林": 1,
+    "万花": 2,
+    "天策": 3,
+    "纯阳": 4,
+    "七秀": 5,
+    "五毒": 6,
+    "唐门": 7,
+    "藏剑": 8,
+    "丐帮": 9,
+    "明教": 10,
+    "苍云": 21,
+    "长歌": 22,
+    "霸刀": 23,
+    "蓬莱": 24,
+    "凌雪阁": 25,
+    "衍天宗": 211,
+    "北天药宗": 212,
+    "刀宗": 213,
+    "万灵山庄": 214,
+    "段氏": 215,
+    "无相楼": 39,
+}
+
+SCHOOL_ICON_URL_MAP: dict[str, str] = {
+    name: (
+        f"https://img.jx3box.com/image/school/{force_id}.png"
+        if name == "无相楼"
+        else f"https://img.jx3box.com/image/force/{force_id}.png"
+    )
+    for name, force_id in _SCHOOL_FORCE_ID_MAP.items()
+}
+
+KUNGFU_ICON_URL_MAP: dict[str, str] = {
+    "紫霞功": "https://img.jx3box.com/image/xf/10014.png",
+    "太虚剑意": "https://img.jx3box.com/image/xf/10015.png",
+    "易筋经": "https://img.jx3box.com/image/xf/10003.png",
+    "洗髓经": "https://img.jx3box.com/image/xf/10002.png",
+    "离经易道": "https://img.jx3box.com/image/xf/10028.png",
+    "花间游": "https://img.jx3box.com/image/xf/10021.png",
+    "傲血战意": "https://img.jx3box.com/image/xf/10026.png",
+    "铁牢律": "https://img.jx3box.com/image/xf/10062.png",
+    "冰心诀": "https://img.jx3box.com/image/xf/10081.png",
+    "云裳心经": "https://img.jx3box.com/image/xf/10080.png",
+    "问水诀": "https://img.jx3box.com/image/xf/10144.png",
+    "山居剑意": "https://img.jx3box.com/image/xf/10145.png",
+    "毒经": "https://img.jx3box.com/image/xf/10175.png",
+    "补天诀": "https://img.jx3box.com/image/xf/10176.png",
+    "惊羽诀": "https://img.jx3box.com/image/xf/10224.png",
+    "天罗诡道": "https://img.jx3box.com/image/xf/10225.png",
+    "焚影圣诀": "https://img.jx3box.com/image/xf/10242.png",
+    "明尊琉璃体": "https://img.jx3box.com/image/xf/10243.png",
+    "笑尘诀": "https://img.jx3box.com/image/xf/10268.png",
+    "分山劲": "https://img.jx3box.com/image/xf/10390.png",
+    "铁骨衣": "https://img.jx3box.com/image/xf/10389.png",
+    "莫问": "https://img.jx3box.com/image/xf/10447.png",
+    "相知": "https://img.jx3box.com/image/xf/10448.png",
+    "北傲诀": "https://img.jx3box.com/image/xf/10464.png",
+    "凌海诀": "https://img.jx3box.com/image/xf/10533.png",
+    "隐龙诀": "https://img.jx3box.com/image/xf/10585.png",
+    "太玄经": "https://img.jx3box.com/image/xf/10615.png",
+    "无方": "https://img.jx3box.com/image/xf/10627.png",
+    "灵素": "https://img.jx3box.com/image/xf/10626.png",
+    "孤锋诀": "https://img.jx3box.com/image/xf/10698.png",
+    "山海心诀": "https://img.jx3box.com/image/xf/10756.png",
+    "周天功": "https://img.jx3box.com/image/xf/10786.png",
+    "幽罗引": "https://img.jx3box.com/image/xf/10821.png",
+}
+
+_KUNGFU_SHORT_ALIASES: dict[str, str] = {
+    "气纯": "紫霞功",
+    "紫霞": "紫霞功",
+    "剑纯": "太虚剑意",
+    "太虚": "太虚剑意",
+    "易筋": "易筋经",
+    "洗髓": "洗髓经",
+    "洗髓t": "洗髓经",
+    "花间": "花间游",
+    "离经": "离经易道",
+    "奶花": "离经易道",
+    "傲血": "傲血战意",
+    "铁牢": "铁牢律",
+    "策t": "铁牢律",
+    "冰心": "冰心诀",
+    "云裳": "云裳心经",
+    "奶秀": "云裳心经",
+    "问水": "问水诀",
+    "山居": "山居剑意",
+    "补天": "补天诀",
+    "奶毒": "补天诀",
+    "惊羽": "惊羽诀",
+    "鲸鱼": "惊羽诀",
+    "天罗": "天罗诡道",
+    "田螺": "天罗诡道",
+    "焚影": "焚影圣诀",
+    "明尊": "明尊琉璃体",
+    "明t": "明尊琉璃体",
+    "喵t": "明尊琉璃体",
+    "笑尘": "笑尘诀",
+    "分山": "分山劲",
+    "铁骨": "铁骨衣",
+    "苍t": "铁骨衣",
+    "奶歌": "相知",
+    "北傲": "北傲诀",
+    "凌海": "凌海诀",
+    "隐龙": "隐龙诀",
+    "太玄": "太玄经",
+    "药奶": "灵素",
+    "孤锋": "孤锋诀",
+    "山海": "山海心诀",
+    "周天": "周天功",
+    "幽罗": "幽罗引",
+}
+
+
+def _strip_wu_suffix(token: str) -> str:
+    cleaned = token.strip()
+    if cleaned.endswith("·悟"):
+        return cleaned[:-2].strip()
+    if cleaned.endswith("悟") and len(cleaned) > 2:
+        return cleaned[:-1].strip()
+    return cleaned
+
+
+def resolve_sect_icon_url(name: str | None, *, prefer_kungfu: bool = True) -> str:
+    """根据门派名、心法名、简称或复合文本解析官方公开图标 URL（JX3BOX CDN）。
+
+    - 传入具体心法名或心法简称（如 `'紫霞功'` / `'气纯'` / `'云裳心经'` / `'孤锋诀·悟'`）且 `prefer_kungfu=True` 时，
+      优先返回对应心法官方图标 URL（`https://img.jx3box.com/image/xf/<id>.png`）；
+    - 传入门派名或门派别名（如 `'七秀'` / `'刀宗'` / `'无相楼'` / `'药宗'`）或 `prefer_kungfu=False` 时，
+      返回对应门派官方大徽标 URL（`https://img.jx3box.com/image/force/<id>.png`，无相楼为 `/school/39.png`）。
+    """
+    if not name:
+        return SCHOOL_ICON_URL_MAP["大侠"]
+    cleaned = str(name).strip()
+    if not cleaned:
+        return SCHOOL_ICON_URL_MAP["大侠"]
+
+    tokens = [cleaned] + [
+        t.strip()
+        for t in re.split(r"[·/\s()（）\[\]【】\-|,，：:]+", cleaned)
+        if t.strip()
+    ]
+    if prefer_kungfu:
+        for tok in tokens:
+            norm = _strip_wu_suffix(tok)
+            if norm in KUNGFU_ICON_URL_MAP:
+                return KUNGFU_ICON_URL_MAP[norm]
+            mapped_xf = _KUNGFU_SHORT_ALIASES.get(norm.lower())
+            if mapped_xf and mapped_xf in KUNGFU_ICON_URL_MAP:
+                return KUNGFU_ICON_URL_MAP[mapped_xf]
+
+    for tok in tokens:
+        norm = _strip_wu_suffix(tok)
+        if norm in SCHOOL_ICON_URL_MAP:
+            return SCHOOL_ICON_URL_MAP[norm]
+        if norm in SCHOOL_ALIAS_MAP and SCHOOL_ALIAS_MAP[norm] in SCHOOL_ICON_URL_MAP:
+            return SCHOOL_ICON_URL_MAP[SCHOOL_ALIAS_MAP[norm]]
+
+    profile = resolve_sect_ui_profile(cleaned)
+    if prefer_kungfu:
+        icon_name = str(profile.get("icon_name") or "").strip()
+        if icon_name in KUNGFU_ICON_URL_MAP:
+            return KUNGFU_ICON_URL_MAP[icon_name]
+    school = str(profile.get("school") or "大侠").strip()
+    return SCHOOL_ICON_URL_MAP.get(school, SCHOOL_ICON_URL_MAP["大侠"])
+
+
+def resolve_school_icon_url(name: str | None) -> str:
+    """始终解析为门派官方大徽标 URL（适合居中 440px 喷砂大水印与顶栏门派徽印）。"""
+    return resolve_sect_icon_url(name, prefer_kungfu=False)
+
 
 def contrast_text_for_rgb(rgb: tuple[int, int, int]) -> str:
     """按 sRGB 相对亮度返回高对比前景色（#111827 或 #FFFFFF），杜绝高亮徽标上硬编码白字。"""
@@ -890,15 +1065,23 @@ def resolve_sect_ui_profile(name: str | None) -> dict[str, Any]:
 
     tokens = [cleaned] + [t.strip() for t in re.split(r"[·/\s()（）\[\]【】\-|,，：:]+", cleaned) if t.strip()]
     for tok in tokens:
-        if tok in _KUNGFU_PROFILE_ALIASES:
-            return dict(KUNGFU_UI_PROFILES[_KUNGFU_PROFILE_ALIASES[tok]])
+        norm = _strip_wu_suffix(tok)
+        if norm in _KUNGFU_PROFILE_ALIASES:
+            return dict(KUNGFU_UI_PROFILES[_KUNGFU_PROFILE_ALIASES[norm]])
     for tok in tokens:
-        norm = tok[:-1] if tok.endswith("悟") and len(tok) > 1 else tok
+        norm = _strip_wu_suffix(tok)
         if norm in KUNGFU_TO_SCHOOL_MAP:
             mapped = KUNGFU_TO_SCHOOL_MAP[norm]
             if mapped in SECT_UI_PROFILES:
                 profile = dict(SECT_UI_PROFILES[mapped])
                 profile["icon_name"] = norm
+                return profile
+        mapped_xf = _KUNGFU_SHORT_ALIASES.get(norm.lower())
+        if mapped_xf and mapped_xf in KUNGFU_TO_SCHOOL_MAP:
+            mapped = KUNGFU_TO_SCHOOL_MAP[mapped_xf]
+            if mapped in SECT_UI_PROFILES:
+                profile = dict(SECT_UI_PROFILES[mapped])
+                profile["icon_name"] = mapped_xf
                 return profile
         if norm in SECT_UI_PROFILES:
             return dict(SECT_UI_PROFILES[norm])

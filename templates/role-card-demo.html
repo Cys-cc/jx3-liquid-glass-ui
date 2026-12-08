@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JX3 Liquid Glass UI · 22 门派与双层全景名片嵌合预览</title>
+  <title>JX3 Liquid Glass UI · 骨架 B：1440px 全景背景角色卡</title>
   <link rel="stylesheet" href="./liquid-glass-tokens.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,6 +27,7 @@
       padding: 12px 16px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f8fafc;
       font-size: 14px;
     }
@@ -36,18 +37,30 @@
     .toolbar select {
       padding: 6px 10px;
       border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       background: #1e293b;
       color: #f8fafc;
+    }
+    .toolbar .hint {
+      margin-left: auto;
+      opacity: 0.78;
+      font-size: 13px;
     }
     .card-frame {
       width: 1440px;
       max-width: 100%;
       border-radius: 30px;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      --watermark-x: 74%;
+      --watermark-y: 34%;
+      --watermark-emblem-size: 420px;
+      --watermark-halo-size: 500px;
+    }
+    .portrait-window {
+      min-height: 368px;
     }
     .title-panel {
-      padding: 24px 28px;
+      padding: 22px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -55,7 +68,7 @@
     }
     .title-left { display: flex; align-items: center; gap: 14px; }
     .eyebrow { font-size: 13px; color: var(--sect-text-secondary); margin-bottom: 4px; }
-    .role-title { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 12px; }
+    .role-title { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .meta-sub { font-size: 14px; color: var(--sect-text-muted); margin-top: 6px; }
     .score-big { font-size: 40px; font-weight: 800; text-align: right; line-height: 1; }
     .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -64,22 +77,22 @@
     .kpi-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--sect-accent); }
     .kpi-val { font-size: 32px; font-weight: 700; margin: 10px 0 6px; }
     .kpi-sub { font-size: 13px; color: var(--sect-text-muted); }
-    .progress-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); margin-top: 10px; overflow: hidden; }
+    .progress-track { height: 6px; border-radius: 999px; background: var(--sect-bar-bg); margin-top: 10px; overflow: hidden; }
     .progress-bar { height: 100%; border-radius: 999px; background: var(--sect-accent); }
-    .main-panel { margin-top: 20px; padding: 22px 26px; }
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .main-panel { margin-top: 20px; padding: 22px 26px; overflow: hidden; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; position: relative; z-index: 1; }
     .section-title { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
-    .row-card { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .row-card { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; position: relative; z-index: 1; }
     .row-title { font-size: 17px; font-weight: 600; }
     .row-sub { font-size: 13px; color: var(--sect-text-muted); margin-top: 4px; }
     .dots { display: flex; align-items: center; gap: 6px; }
-    .dot-on { width: 11px; height: 11px; border-radius: 999px; background: #34C759; }
+    .dot-on { width: 11px; height: 11px; border-radius: 999px; background: var(--jx3-green); }
     .dot-off { width: 11px; height: 11px; border-radius: 999px; border: 2px solid var(--sect-text-muted); }
     .footer-pill {
       margin: 18px auto 0;
       width: fit-content;
       padding: 6px 16px;
-      border-radius: 999px;
+      border-radius: var(--jx3-radius-pill);
       font-size: 13px;
       color: var(--sect-text-secondary);
     }
@@ -87,13 +100,13 @@
 </head>
 <body>
   <div class="toolbar">
-    <label>门派 / 心法：
+    <label>门派 / 心法（24 套）：
       <select id="sectSelect"></select>
     </label>
-    <label>上传角色名片预览：
+    <label>上传角色名片预览双层全景嵌合：
       <input id="portraitInput" type="file" accept="image/*" />
     </label>
-    <span style="opacity:.75">提示：Playwright 可直接对 <code>#cardStage</code> 截图输出高清机器人卡片</span>
+    <span class="hint">骨架 B · Playwright 可直接对 <code>#cardStage</code> 截图输出 1440px 高清卡</span>
   </div>
 
   <div id="cardStage" class="card-frame jx3-card-stage" data-sect="七秀">
@@ -105,22 +118,31 @@
     <div class="jx3-portrait-hero" id="heroWrap" style="display:none">
       <img id="heroImg" alt="" />
     </div>
+    <!-- 同心细光环 + 喷砂门派大水印（透过真通透玻璃折射） -->
+    <div class="jx3-watermark-layer" aria-hidden="true">
+      <div class="jx3-watermark-halo"></div>
+      <img id="watermarkEmblem" class="jx3-watermark-emblem" src="https://img.jx3box.com/image/force/5.png" alt="" />
+    </div>
 
-    <!-- Layer 3: Apple Liquid Glass 前景卡片 -->
+    <!-- Layer 3: Apple iOS 27 V4 Liquid Glass 前景卡片 -->
     <div class="jx3-card-content">
       <div class="jx3-hero-header-grid">
-        <div aria-hidden="true" style="min-height: 360px;"></div>
+        <!-- 左侧 456px 完整无遮挡视窗，保护高发冠与全脸，严禁叠放浮窗 -->
+        <div class="portrait-window" aria-hidden="true"></div>
         <div class="jx3-hero-right-stack">
           <div class="jx3-glass-panel title-panel">
             <div class="title-left">
-              <span class="jx3-accent-bar" style="height:54px"></span>
+              <span class="jx3-accent-bar" style="height:56px"></span>
+              <div class="jx3-icon-well jx3-icon-well--lg">
+                <img id="sectIcon" src="https://img.jx3box.com/image/force/5.png" alt="门派徽印" />
+              </div>
               <div>
                 <div class="eyebrow">电信区 · 示例区服 · 角色全景档案</div>
                 <div class="role-title">
                   <span>示例侠士</span>
                   <span class="jx3-sect-pill" id="sectPill">七秀 · 云裳樱雪</span>
                 </div>
-                <div class="meta-sub">已同步角色名片 · 双层全景氛围背景 + Liquid Glass 折射</div>
+                <div class="meta-sub">已同步角色名片 · 双层全景氛围背景 + 官方徽印玻璃托底</div>
               </div>
             </div>
             <div>
@@ -153,6 +175,9 @@
       </div>
 
       <div class="jx3-glass-panel main-panel">
+        <div class="jx3-watermark-layer jx3-watermark-layer--inline" aria-hidden="true">
+          <img id="cornerWatermark" class="jx3-watermark-corner" src="https://img.jx3box.com/image/force/5.png" alt="" />
+        </div>
         <div class="section-head">
           <div class="section-title"><span class="jx3-accent-bar"></span>本周团队秘境进度（双列 Bento 防压糊）</div>
           <span class="meta-sub">实心圆点 = 已击杀 · 空心圆环 = 未击杀</span>
@@ -177,36 +202,64 @@
         </div>
       </div>
 
-      <div class="jx3-glass-subpanel footer-pill">JX3 Liquid Glass UI · 22 门派色板 + 双层全景名片嵌合示例</div>
+      <div class="jx3-glass-subpanel footer-pill">JX3 Liquid Glass UI · 骨架 B 全景名片角色卡示例（示例区服 · 示例侠士）</div>
     </div>
   </div>
 
   <script>
-    const SECTS = [
-      ["七秀", "七秀 · 云裳樱雪"], ["藏剑", "藏剑 · 西湖鎏金"], ["纯阳", "纯阳 · 太虚雪霁"],
-      ["紫霞功", "气纯 · 紫霞星轨"], ["太虚剑意", "剑纯 · 太虚霜锋"], ["长歌", "长歌 · 青莲长风"],
-      ["蓬莱", "蓬莱 · 东海云涛"], ["北天药宗", "药宗 · 素问灵芝"], ["万灵山庄", "万灵 · 翠林玄羽"],
-      ["段氏", "段氏 · 苍山雪玉"], ["少林", "少林 · 禅意金莲"], ["大侠", "江湖 · 初入武林"],
-      ["明教", "明教 · 大漠圣火"], ["万花", "万花 · 墨韵幽兰"], ["唐门", "唐门 · 蜀中玄机"],
-      ["苍云", "苍云 · 玄甲孤城"], ["霸刀", "霸刀 · 北傲寒霜"], ["凌雪阁", "凌雪阁 · 隐龙绯刃"],
-      ["衍天宗", "衍天宗 · 星垂太乙"], ["刀宗", "刀宗 · 沧海孤锋"], ["天策", "天策 · 东都赤枪"],
-      ["五毒", "五毒 · 苗疆暮紫"], ["丐帮", "丐帮 · 君山烈酒"], ["无相楼", "无相楼 · 幻影流霓"]
-    ];
+    const FALLBACK_PROFILES = {
+      "七秀": { school: "七秀", label: "七秀", tagline: "云裳樱雪", icon_url: "https://img.jx3box.com/image/force/5.png", school_icon_url: "https://img.jx3box.com/image/force/5.png" },
+      "藏剑": { school: "藏剑", label: "藏剑", tagline: "西湖鎏金", icon_url: "https://img.jx3box.com/image/force/8.png", school_icon_url: "https://img.jx3box.com/image/force/8.png" },
+      "纯阳": { school: "纯阳", label: "纯阳", tagline: "太虚雪霁", icon_url: "https://img.jx3box.com/image/force/4.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "紫霞功": { school: "纯阳", label: "气纯", tagline: "紫霞云岚", icon_url: "https://img.jx3box.com/image/xf/10014.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "太虚剑意": { school: "纯阳", label: "剑纯", tagline: "太虚霜锋", icon_url: "https://img.jx3box.com/image/xf/10015.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "长歌": { school: "长歌", label: "长歌", tagline: "青竹松风", icon_url: "https://img.jx3box.com/image/force/22.png", school_icon_url: "https://img.jx3box.com/image/force/22.png" },
+      "蓬莱": { school: "蓬莱", label: "蓬莱", tagline: "烟海承霁", icon_url: "https://img.jx3box.com/image/force/24.png", school_icon_url: "https://img.jx3box.com/image/force/24.png" },
+      "北天药宗": { school: "北天药宗", label: "北天药宗", tagline: "灵素青囊", icon_url: "https://img.jx3box.com/image/force/212.png", school_icon_url: "https://img.jx3box.com/image/force/212.png" },
+      "万灵山庄": { school: "万灵山庄", label: "万灵山庄", tagline: "晨曦森境", icon_url: "https://img.jx3box.com/image/force/214.png", school_icon_url: "https://img.jx3box.com/image/force/214.png" },
+      "段氏": { school: "段氏", label: "段氏", tagline: "云岚玉风", icon_url: "https://img.jx3box.com/image/force/215.png", school_icon_url: "https://img.jx3box.com/image/force/215.png" },
+      "少林": { school: "少林", label: "少林", tagline: "禅意檀金", icon_url: "https://img.jx3box.com/image/force/1.png", school_icon_url: "https://img.jx3box.com/image/force/1.png" },
+      "大侠": { school: "大侠", label: "大侠", tagline: "素简江湖", icon_url: "https://img.jx3box.com/image/force/0.png", school_icon_url: "https://img.jx3box.com/image/force/0.png" },
+      "明教": { school: "明教", label: "明教", tagline: "日月圣火", icon_url: "https://img.jx3box.com/image/force/10.png", school_icon_url: "https://img.jx3box.com/image/force/10.png" },
+      "万花": { school: "万花", label: "万花", tagline: "墨韵幽兰", icon_url: "https://img.jx3box.com/image/force/2.png", school_icon_url: "https://img.jx3box.com/image/force/2.png" },
+      "唐门": { school: "唐门", label: "唐门", tagline: "玄靛千机", icon_url: "https://img.jx3box.com/image/force/7.png", school_icon_url: "https://img.jx3box.com/image/force/7.png" },
+      "苍云": { school: "苍云", label: "苍云", tagline: "玄铁赤盾", icon_url: "https://img.jx3box.com/image/force/21.png", school_icon_url: "https://img.jx3box.com/image/force/21.png" },
+      "霸刀": { school: "霸刀", label: "霸刀", tagline: "霜紫雷刀", icon_url: "https://img.jx3box.com/image/force/23.png", school_icon_url: "https://img.jx3box.com/image/force/23.png" },
+      "凌雪阁": { school: "凌雪阁", label: "凌雪阁", tagline: "隐龙绯刃", icon_url: "https://img.jx3box.com/image/force/25.png", school_icon_url: "https://img.jx3box.com/image/force/25.png" },
+      "衍天宗": { school: "衍天宗", label: "衍天宗", tagline: "星穹太玄", icon_url: "https://img.jx3box.com/image/force/211.png", school_icon_url: "https://img.jx3box.com/image/force/211.png" },
+      "刀宗": { school: "刀宗", label: "刀宗", tagline: "此心问刃 · 断浪斩尘", icon_url: "https://img.jx3box.com/image/force/213.png", school_icon_url: "https://img.jx3box.com/image/force/213.png" },
+      "天策": { school: "天策", label: "天策", tagline: "铁甲朱旗", icon_url: "https://img.jx3box.com/image/force/3.png", school_icon_url: "https://img.jx3box.com/image/force/3.png" },
+      "五毒": { school: "五毒", label: "五毒", tagline: "苗疆幽蛊", icon_url: "https://img.jx3box.com/image/force/6.png", school_icon_url: "https://img.jx3box.com/image/force/6.png" },
+      "丐帮": { school: "丐帮", label: "丐帮", tagline: "烈酒琥珀", icon_url: "https://img.jx3box.com/image/force/9.png", school_icon_url: "https://img.jx3box.com/image/force/9.png" },
+      "无相楼": { school: "无相楼", label: "无相楼", tagline: "绯金戏影", icon_url: "https://img.jx3box.com/image/school/39.png", school_icon_url: "https://img.jx3box.com/image/school/39.png" }
+    };
+
+    let profileCatalog = { ...FALLBACK_PROFILES };
     const select = document.getElementById("sectSelect");
     const stage = document.getElementById("cardStage");
     const pill = document.getElementById("sectPill");
-    SECTS.forEach(([key, label]) => {
+
+    function applySect(key) {
+      const p = profileCatalog[key] || FALLBACK_PROFILES["七秀"];
+      stage.setAttribute("data-sect", key);
+      pill.textContent = `${p.label || key} · ${p.tagline}`;
+      document.getElementById("sectIcon").src = p.icon_url || p.school_icon_url;
+      document.getElementById("watermarkEmblem").src = p.school_icon_url || p.icon_url;
+      document.getElementById("cornerWatermark").src = p.school_icon_url || p.icon_url;
+    }
+
+    Object.keys(FALLBACK_PROFILES).forEach((key) => {
+      const p = FALLBACK_PROFILES[key];
       const opt = document.createElement("option");
       opt.value = key;
-      opt.textContent = label;
+      opt.textContent = `${p.label} · ${p.tagline}`;
       select.appendChild(opt);
     });
-    select.addEventListener("change", () => {
-      const key = select.value;
-      stage.setAttribute("data-sect", key);
-      const found = SECTS.find(([k]) => k === key);
-      pill.textContent = found ? found[1] : key;
-    });
+    select.value = "七秀";
+    applySect("七秀");
+
+    select.addEventListener("change", () => applySect(select.value));
+
     document.getElementById("portraitInput").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -216,6 +269,17 @@
       document.getElementById("ambientWrap").style.display = "block";
       document.getElementById("heroWrap").style.display = "block";
     });
+
+    fetch("./sect-icons.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!json || !json.profiles) return;
+        Object.keys(json.profiles).forEach((k) => {
+          profileCatalog[k] = { ...(FALLBACK_PROFILES[k] || {}), ...json.profiles[k] };
+        });
+        applySect(select.value);
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>

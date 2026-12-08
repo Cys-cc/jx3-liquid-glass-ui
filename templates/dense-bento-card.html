@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JX3 Liquid Glass UI · 骨架 C：1600px 高密双列平衡 Bento 防 QQ 压糊模板</title>
+  <link rel="stylesheet" href="./liquid-glass-tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0f172a;
+      padding: 24px;
+      font-family: var(--jx3-font-sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .toolbar {
+      width: 1600px;
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .toolbar select {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .toolbar .hint {
+      margin-left: auto;
+      opacity: 0.78;
+      font-size: 13px;
+    }
+    .stage-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .bento-stage {
+      width: 1600px;
+      border-radius: 28px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.44);
+      --watermark-x: 50%;
+      --watermark-y: 26%;
+      --watermark-emblem-size: 460px;
+      --watermark-halo-size: 540px;
+    }
+    .bento-body {
+      position: relative;
+      z-index: 2;
+      padding: 28px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 顶部主身份玻璃卡 */
+    .header-card {
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      overflow: hidden;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .header-eyebrow {
+      font-size: 15px;
+      color: var(--sect-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .header-title {
+      margin-top: 6px;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--jx3-radius-pill);
+      font-size: 14px;
+      font-weight: 700;
+      background: rgba(52, 199, 89, 0.16);
+      color: var(--jx3-green);
+      border: 1px solid rgba(52, 199, 89, 0.42);
+    }
+    .header-sub {
+      margin-top: 6px;
+      font-size: 16px;
+      color: var(--sect-text-muted);
+    }
+    .header-right {
+      text-align: right;
+      position: relative;
+      z-index: 1;
+    }
+    .price-big {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .price-sub {
+      margin-top: 8px;
+      display: inline-block;
+    }
+
+    /* 顶部 4 列 KPI 条 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      padding: 18px 22px;
+    }
+    .kpi-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      color: var(--sect-text-secondary);
+    }
+    .kpi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--sect-accent);
+      flex-shrink: 0;
+    }
+    .kpi-dot--orange { background: var(--jx3-orange); }
+    .kpi-dot--purple { background: var(--jx3-purple); }
+    .kpi-dot--blue { background: var(--jx3-blue); }
+    .kpi-num {
+      margin-top: 10px;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .kpi-unit {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--sect-text-secondary);
+      margin-left: 4px;
+    }
+    .kpi-note {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--sect-text-muted);
+    }
+
+    /* 紧凑档案条（短字段按字宽收拢，不浪费整行） */
+    .meta-strip {
+      padding: 16px 24px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1fr 1.6fr 0.8fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .meta-cell {
+      padding-left: 14px;
+      border-left: 1px solid var(--sect-bar-bg);
+    }
+    .meta-cell:first-child {
+      padding-left: 0;
+      border-left: none;
+    }
+    .meta-k {
+      font-size: 14px;
+      color: var(--sect-text-muted);
+    }
+    .meta-v {
+      margin-top: 4px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--sect-text-primary);
+    }
+
+    /* 双列平衡 Bento 瀑布流（确保 H/W <= 2.2，防 QQ 降采样糊字） */
+    .bento-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .dense-section {
+      padding: 20px 24px 22px;
+    }
+    .dense-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--sect-bar-bg);
+    }
+    .dense-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .dense-group {
+      margin-top: 12px;
+    }
+    .dense-group:first-of-type {
+      margin-top: 0;
+    }
+    .dense-text {
+      font-size: 19px;
+      line-height: 1.62;
+      color: var(--sect-text-primary);
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 2px;
+      row-gap: 4px;
+    }
+    /* 词元边界换行：每个外观/奇遇名作为不可拆分词元，绝不在词中间断行 */
+    .tok {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .tok-lead {
+      font-weight: 700;
+      color: var(--sect-accent);
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+
+    .bento-footer {
+      text-align: center;
+      font-size: 15px;
+      color: var(--sect-text-secondary);
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <label>门派 / 心法（24 套）：
+      <select id="sectSelect"></select>
+    </label>
+    <span class="hint">骨架 C · 1600px 高密双列平衡 Bento（H/W ≤ 2.2 防 QQ 压糊）· Playwright 直接截取 <code>#bentoStage</code> 输出无损 PNG</span>
+  </div>
+
+  <div class="stage-scroll">
+    <div id="bentoStage" class="bento-stage jx3-card-stage" data-sect="七秀">
+      <div class="jx3-watermark-layer" aria-hidden="true">
+        <div class="jx3-watermark-halo"></div>
+        <img id="watermarkEmblem" class="jx3-watermark-emblem" src="https://img.jx3box.com/image/force/5.png" alt="" />
+      </div>
+
+      <div class="bento-body">
+        <!-- 顶部主头玻璃卡 -->
+        <header class="jx3-glass-panel header-card">
+          <div class="jx3-watermark-layer jx3-watermark-layer--inline" aria-hidden="true">
+            <img id="cornerWatermark" class="jx3-watermark-corner" src="https://img.jx3box.com/image/force/5.png" alt="" />
+          </div>
+          <div class="header-left">
+            <span class="jx3-accent-bar" style="height:64px"></span>
+            <div class="jx3-icon-well jx3-icon-well--lg">
+              <img id="sectIcon" src="https://img.jx3box.com/image/force/5.png" alt="门派徽印" />
+            </div>
+            <div>
+              <div class="header-eyebrow">
+                <span>西山居万宝楼 · 角色商品 #9000000000000000001</span>
+                <span class="jx3-sect-pill" id="sectPill">七秀 · 云裳樱雪</span>
+              </div>
+              <div class="header-title">
+                <span>云***</span>
+                <span class="status-chip">在售中</span>
+              </div>
+              <div class="header-sub">长安城 · 成女 · 浩气盟 130 级 · 12/11 21:10 到期</div>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="price-big">¥ 26,888</div>
+            <span class="status-chip price-sub">在售中 · 12/11 21:10 到期</span>
+          </div>
+        </header>
+
+        <!-- 4 列核心 KPI 玻璃条 -->
+        <section class="kpi-strip">
+          <div class="jx3-glass-panel kpi-card">
+            <div class="kpi-label"><span class="kpi-dot"></span>装备分数</div>
+            <div class="kpi-num">524,860<span class="kpi-unit">分</span></div>
+            <div class="kpi-note">主力配装快照</div>
+          </div>
+          <div class="jx3-glass-panel kpi-card">
+            <div class="kpi-label"><span class="kpi-dot kpi-dot--orange"></span>江湖资历</div>
+            <div class="kpi-num">168,420<span class="kpi-unit">点</span></div>
+            <div class="kpi-note">累计成就总资历</div>
+          </div>
+          <div class="jx3-glass-panel kpi-card">
+            <div class="kpi-label"><span class="kpi-dot kpi-dot--purple"></span>奇遇总数</div>
+            <div class="kpi-num">126<span class="kpi-unit">项</span></div>
+            <div class="kpi-note">已触发绝世与世界奇遇</div>
+          </div>
+          <div class="jx3-glass-panel kpi-card">
+            <div class="kpi-label"><span class="kpi-dot kpi-dot--blue"></span>关注热度</div>
+            <div class="kpi-num">38<span class="kpi-unit">人</span></div>
+            <div class="kpi-note">万宝楼在售关注</div>
+          </div>
+        </section>
+
+        <!-- 紧凑档案条（短项收拢） -->
+        <section class="jx3-glass-panel meta-strip">
+          <div class="meta-cell"><div class="meta-k">服务器</div><div class="meta-v">电信区 · 长安城</div></div>
+          <div class="meta-cell"><div class="meta-k">门派体型</div><div class="meta-v" id="metaSect">七秀成女</div></div>
+          <div class="meta-cell"><div class="meta-k">阵营</div><div class="meta-v">浩气盟 14 阶</div></div>
+          <div class="meta-cell"><div class="meta-k">名剑大会</div><div class="meta-v">22 十三段 · 33 十三段 · 55 十段</div></div>
+          <div class="meta-cell"><div class="meta-k">宠物</div><div class="meta-v">216 个</div></div>
+        </section>
+
+        <!-- 双列平衡 Bento 主体（LPT 左右高度齐平 + 中文词元边界换行） -->
+        <main class="jx3-bento-2col">
+          <div class="bento-col" id="leftCol"></div>
+          <div class="bento-col" id="rightCol"></div>
+        </main>
+
+        <footer class="bento-footer">数据来源：西山居万宝楼示例 · 商品编号 9000000000000000001 · 全脱敏虚构数据</footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_PROFILES = {
+      "七秀": { school: "七秀", label: "七秀", tagline: "云裳樱雪", icon_url: "https://img.jx3box.com/image/force/5.png", school_icon_url: "https://img.jx3box.com/image/force/5.png" },
+      "藏剑": { school: "藏剑", label: "藏剑", tagline: "西湖鎏金", icon_url: "https://img.jx3box.com/image/force/8.png", school_icon_url: "https://img.jx3box.com/image/force/8.png" },
+      "纯阳": { school: "纯阳", label: "纯阳", tagline: "太虚雪霁", icon_url: "https://img.jx3box.com/image/force/4.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "紫霞功": { school: "纯阳", label: "气纯", tagline: "紫霞云岚", icon_url: "https://img.jx3box.com/image/xf/10014.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "太虚剑意": { school: "纯阳", label: "剑纯", tagline: "太虚霜锋", icon_url: "https://img.jx3box.com/image/xf/10015.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "长歌": { school: "长歌", label: "长歌", tagline: "青竹松风", icon_url: "https://img.jx3box.com/image/force/22.png", school_icon_url: "https://img.jx3box.com/image/force/22.png" },
+      "蓬莱": { school: "蓬莱", label: "蓬莱", tagline: "烟海承霁", icon_url: "https://img.jx3box.com/image/force/24.png", school_icon_url: "https://img.jx3box.com/image/force/24.png" },
+      "北天药宗": { school: "北天药宗", label: "北天药宗", tagline: "灵素青囊", icon_url: "https://img.jx3box.com/image/force/212.png", school_icon_url: "https://img.jx3box.com/image/force/212.png" },
+      "万灵山庄": { school: "万灵山庄", label: "万灵山庄", tagline: "晨曦森境", icon_url: "https://img.jx3box.com/image/force/214.png", school_icon_url: "https://img.jx3box.com/image/force/214.png" },
+      "段氏": { school: "段氏", label: "段氏", tagline: "云岚玉风", icon_url: "https://img.jx3box.com/image/force/215.png", school_icon_url: "https://img.jx3box.com/image/force/215.png" },
+      "少林": { school: "少林", label: "少林", tagline: "禅意檀金", icon_url: "https://img.jx3box.com/image/force/1.png", school_icon_url: "https://img.jx3box.com/image/force/1.png" },
+      "大侠": { school: "大侠", label: "大侠", tagline: "素简江湖", icon_url: "https://img.jx3box.com/image/force/0.png", school_icon_url: "https://img.jx3box.com/image/force/0.png" },
+      "明教": { school: "明教", label: "明教", tagline: "日月圣火", icon_url: "https://img.jx3box.com/image/force/10.png", school_icon_url: "https://img.jx3box.com/image/force/10.png" },
+      "万花": { school: "万花", label: "万花", tagline: "墨韵幽兰", icon_url: "https://img.jx3box.com/image/force/2.png", school_icon_url: "https://img.jx3box.com/image/force/2.png" },
+      "唐门": { school: "唐门", label: "唐门", tagline: "玄靛千机", icon_url: "https://img.jx3box.com/image/force/7.png", school_icon_url: "https://img.jx3box.com/image/force/7.png" },
+      "苍云": { school: "苍云", label: "苍云", tagline: "玄铁赤盾", icon_url: "https://img.jx3box.com/image/force/21.png", school_icon_url: "https://img.jx3box.com/image/force/21.png" },
+      "霸刀": { school: "霸刀", label: "霸刀", tagline: "霜紫雷刀", icon_url: "https://img.jx3box.com/image/force/23.png", school_icon_url: "https://img.jx3box.com/image/force/23.png" },
+      "凌雪阁": { school: "凌雪阁", label: "凌雪阁", tagline: "隐龙绯刃", icon_url: "https://img.jx3box.com/image/force/25.png", school_icon_url: "https://img.jx3box.com/image/force/25.png" },
+      "衍天宗": { school: "衍天宗", label: "衍天宗", tagline: "星穹太玄", icon_url: "https://img.jx3box.com/image/force/211.png", school_icon_url: "https://img.jx3box.com/image/force/211.png" },
+      "刀宗": { school: "刀宗", label: "刀宗", tagline: "此心问刃 · 断浪斩尘", icon_url: "https://img.jx3box.com/image/force/213.png", school_icon_url: "https://img.jx3box.com/image/force/213.png" },
+      "天策": { school: "天策", label: "天策", tagline: "铁甲朱旗", icon_url: "https://img.jx3box.com/image/force/3.png", school_icon_url: "https://img.jx3box.com/image/force/3.png" },
+      "五毒": { school: "五毒", label: "五毒", tagline: "苗疆幽蛊", icon_url: "https://img.jx3box.com/image/force/6.png", school_icon_url: "https://img.jx3box.com/image/force/6.png" },
+      "丐帮": { school: "丐帮", label: "丐帮", tagline: "烈酒琥珀", icon_url: "https://img.jx3box.com/image/force/9.png", school_icon_url: "https://img.jx3box.com/image/force/9.png" },
+      "无相楼": { school: "无相楼", label: "无相楼", tagline: "绯金戏影", icon_url: "https://img.jx3box.com/image/school/39.png", school_icon_url: "https://img.jx3box.com/image/school/39.png" }
+    };
+
+    const LEFT_SECTIONS = [
+      { title: "称号", groups: [{ lead: "", items: ["侠客行", "红尘", "丹心", "纵侠", "踏江湖", "步月登云"] }] },
+      {
+        title: "发型",
+        badge: "共 116 顶",
+        groups: [
+          { lead: "黑白发", items: ["黑发 62 个", "白发 36 个"] },
+          { lead: "金发 10 个", items: ["一代金", "狐金", "猴金", "兔金", "资历金", "鼠金", "鸡金", "蝶金", "国金", "苏金"] },
+          { lead: "红发 8 个", items: ["猴红", "七红", "四红", "鸡红", "狗红", "十王红", "紫红", "七七红"] },
+          { lead: "盒子发型", items: ["丝路黑发", "踏云黑发", "四代七夕黑发", "一代中秋白发", "雪心黑发", "二代重阳白", "飞皇黑发", "蓝游园黑发", "绿水青山黑发", "沧海白发", "小金龙黑发", "蓝幽香白发", "花朝白发", "红梅盒白发", "七七黑发", "红椿山黑发"] }
+        ]
+      },
+      {
+        title: "披风",
+        badge: "32 件",
+        groups: [
+          { lead: "", items: ["17W 资历披风", "红盒子披风", "情R枕", "一代粉", "二代粉", "二代蓝", "三山披风", "奇遇披风", "青盒子披风", "唐盒子披风", "粉盒子披风", "蓬莱披风", "一代浩气", "画卷", "白莲花", "玲珑意", "枝妆曲", "汉宫飞鸿", "玉鸾雪"] }
+        ]
+      },
+      { title: "挂宠", groups: [{ lead: "4 个", items: ["胡萝卜兔", "执夷", "白狐", "灰兔"] }] },
+      {
+        title: "背挂",
+        badge: "480 个",
+        groups: [
+          { lead: "", items: ["红黑白路", "夜话黑龙", "雅瑟雄韬", "白蛟腹", "玉璐凰音", "原天音", "山海间", "白鹿游仙", "玉翎寒梅", "锦帐重帘", "玉兔仙灯", "倦风尘", "霜风云隐", "舟雨眠", "相思云鸢", "秋水皎玉", "白玉青挂件"] }
+        ]
+      },
+      { title: "家园", groups: [{ lead: "等级 16", items: ["梓行点 24600", "私邸宅园", "春满园林", "曲水流", "露珠"] }] }
+    ];
+
+    const RIGHT_SECTIONS = [
+      { title: "附魔与消耗", groups: [{ lead: "", items: ["绚烂烟花×12", "绝世烟花×88", "星海烟花×160", "天外陨石×128"] }] },
+      {
+        title: "成衣",
+        badge: "总计 118 件",
+        groups: [
+          { lead: "概览", items: ["单盒成衣 10 件", "限时限量 30 件", "复刻 28 件", "下架 0 件"] },
+          { lead: "盒子", items: ["丝路盒", "踏云盒", "秃盒", "红盒", "蓝曲塘盒", "红七夕盒", "花盒", "二代花盒", "青盒", "唐盒", "黑花盒", "小白龙盒", "猪盒", "喵盒", "狗盒", "一代七夕盒", "二代七夕盒", "三代七夕盒", "蓬莱盒", "粉盒", "蓝盒", "毒盒", "沧海盒", "白狮盒", "小金龙盒", "蓝幽香盒", "红梅盒", "七七盒"] },
+          { lead: "限时限量", items: ["水云寒雪涛", "兰庭冷绣", "红玫瑰", "中宵渊霜", "烟花套", "点寒星", "蓝沐云", "镜湖吹荷", "镜湖踏晓", "琴台顾鸣筝", "玉悬衣", "夜斩白", "庭落西风", "蓝浪海", "粉碧海"] },
+          { lead: "复刻", items: ["白白菜", "罗姆叠银", "罗姆拂秀", "贺华岁霜降", "蓝白彩云", "阳春烨", "瑞雪兰露", "天河对影", "风华深冕", "罗姆弦月", "复刻白二娃", "复刻绿二娃", "风拂露夜璧"] }
+        ]
+      },
+      { title: "坐骑", badge: "9 匹", groups: [{ lead: "", items: ["霸红尘", "赤兔飞虹", "飞霞骠黑云", "里飞沙踏秋", "踏炎腾云", "翻羽抹云驹", "乌蹄抱月", "星云踏月雅"] }] },
+      {
+        title: "奇遇",
+        badge: "46 项",
+        groups: [
+          { lead: "", items: ["三山四海", "阴阳两界", "塞外宝驹", "济苍生", "三尺青锋", "流年如虹", "侠行囧途", "万灵当歌", "千秋铸", "黑白路", "莫负初心", "惜往日", "韶华故", "少年行", "清风捕王", "扶摇九天", "生死判", "炼狱厨神", "天涯无归", "平生心愿", "故犬", "劝学记"] }
+        ]
+      },
+      {
+        title: "头像",
+        badge: "42 个",
+        groups: [
+          { lead: "", items: ["门派头像·七秀", "像韵·江湖画扇", "像韵·吹雪", "像韵·霜降", "像韵·金小书", "像韵·枫叶", "像韵·凌霄", "像韵·漫卷云舒", "像韵·燃枫", "像韵·星河", "像韵·稻香", "像韵·玉露", "像韵·映月"] }
+        ]
+      }
+    ];
+
+    function renderColumn(container, sections) {
+      container.innerHTML = sections.map((sec) => {
+        const badgeHtml = sec.badge ? `<span class="jx3-sect-pill">${sec.badge}</span>` : "";
+        const groupsHtml = sec.groups.map((grp) => {
+          const leadHtml = grp.lead ? `<span class="tok-lead">${grp.lead}</span>` : "";
+          const tokensHtml = grp.items.map((item, i) => {
+            const sep = i < grp.items.length - 1 ? "、" : "";
+            return `<span class="tok">${item}${sep}</span>`;
+          }).join("");
+          return `<div class="dense-group"><div class="dense-text">${leadHtml}${tokensHtml}</div></div>`;
+        }).join("");
+        return `
+          <section class="jx3-glass-panel dense-section">
+            <div class="dense-head">
+              <div class="dense-title"><span class="jx3-accent-bar"></span>${sec.title}</div>
+              ${badgeHtml}
+            </div>
+            ${groupsHtml}
+          </section>`;
+      }).join("");
+    }
+
+    renderColumn(document.getElementById("leftCol"), LEFT_SECTIONS);
+    renderColumn(document.getElementById("rightCol"), RIGHT_SECTIONS);
+
+    let profileCatalog = { ...FALLBACK_PROFILES };
+    const select = document.getElementById("sectSelect");
+    const stage = document.getElementById("bentoStage");
+
+    function applySect(key) {
+      const p = profileCatalog[key] || FALLBACK_PROFILES["七秀"];
+      stage.setAttribute("data-sect", key);
+      document.getElementById("sectPill").textContent = `${p.label || key} · ${p.tagline}`;
+      document.getElementById("metaSect").textContent = `${p.school || key}成女`;
+      document.getElementById("sectIcon").src = p.icon_url || p.school_icon_url;
+      document.getElementById("watermarkEmblem").src = p.school_icon_url || p.icon_url;
+      document.getElementById("cornerWatermark").src = p.school_icon_url || p.icon_url;
+    }
+
+    Object.keys(FALLBACK_PROFILES).forEach((key) => {
+      const p = FALLBACK_PROFILES[key];
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = `${p.label} · ${p.tagline}`;
+      select.appendChild(opt);
+    });
+    select.value = "七秀";
+    applySect("七秀");
+    select.addEventListener("change", () => applySect(select.value));
+
+    fetch("./sect-icons.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!json || !json.profiles) return;
+        Object.keys(json.profiles).forEach((k) => {
+          profileCatalog[k] = { ...(FALLBACK_PROFILES[k] || {}), ...json.profiles[k] };
+        });
+        applySect(select.value);
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

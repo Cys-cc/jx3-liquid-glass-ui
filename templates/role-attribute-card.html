@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JX3 Liquid Glass UI · 骨架 A：1604×1157 角色属性三栏大卡</title>
+  <link rel="stylesheet" href="./liquid-glass-tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0b1120;
+      padding: 24px;
+      font-family: var(--jx3-font-sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .toolbar {
+      width: var(--attr-width);
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .toolbar select {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .toolbar input[type="file"] {
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .toolbar .hint {
+      margin-left: auto;
+      opacity: 0.78;
+      font-size: 13px;
+    }
+    .stage-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .attr-frame {
+      border-radius: 26px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.48);
+    }
+
+    /* 无立绘时的左栏门派展台（无硬框、绝不放置归属浮窗） */
+    .portrait-fallback {
+      position: relative;
+      height: 750px;
+      margin-top: var(--attr-header-height);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px 36px;
+      text-align: center;
+    }
+    .portrait-fallback::before,
+    .portrait-fallback::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid var(--sect-watermark-ring);
+      pointer-events: none;
+    }
+    .portrait-fallback::before {
+      width: 336px;
+      height: 336px;
+    }
+    .portrait-fallback::after {
+      width: 248px;
+      height: 248px;
+    }
+    .portrait-fallback-note {
+      font-size: 17px;
+      color: var(--sect-text-secondary);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 顶栏（仅覆盖中栏+右栏，绝不跨越左栏人物头冠） */
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-pill {
+      font-size: 18px;
+      font-weight: 700;
+      padding: 8px 18px;
+    }
+    .topbar-scope {
+      font-size: 19px;
+      color: var(--sect-text-secondary);
+      white-space: nowrap;
+    }
+
+    /* 中栏：身份 + 装分 + 2×2 核心属性 */
+    .mid-card {
+      padding: 20px 24px 22px;
+      min-height: 634px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .role-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--sect-bar-bg);
+    }
+    .role-head-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .role-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .role-name {
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .role-id-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      color: var(--sect-text-muted);
+    }
+    .score-block {
+      margin-top: 18px;
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+    }
+    .score-body {
+      flex: 1;
+    }
+    .score-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .score-label {
+      font-size: 18px;
+      color: var(--sect-text-secondary);
+    }
+    .score-value {
+      margin-top: 6px;
+      font-size: 60px;
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+    }
+    .hero-stats {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hero-stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .hero-stat-label {
+      font-size: 19px;
+      color: var(--sect-text-secondary);
+    }
+    .hero-stat-val {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .core-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .core-tile {
+      padding: 13px 14px 14px;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .core-tile-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15px;
+      color: var(--sect-text-secondary);
+    }
+    .core-tile-bar {
+      width: 3px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--sect-accent);
+      flex-shrink: 0;
+    }
+    .core-tile-bar--alt {
+      background: var(--sect-accent-secondary);
+    }
+    .core-tile-val {
+      font-size: 29px;
+      font-weight: 700;
+      line-height: 1.12;
+      margin-top: 8px;
+    }
+    .mid-footnote {
+      margin-top: auto;
+      padding-top: 14px;
+      font-size: 14px;
+      color: var(--sect-text-muted);
+    }
+
+    /* 右栏：双列 12 件装备展柜（零截断、零省略号） */
+    .gear-card {
+      padding: 20px 20px 18px;
+      min-height: 634px;
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .gear-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 20px;
+    }
+    .gear-grid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      background: var(--sect-bar-bg);
+    }
+    .gear-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 7px 0 8px;
+      min-height: 92px;
+      border-top: 1px solid var(--sect-bar-bg);
+    }
+    .gear-item:nth-child(1),
+    .gear-item:nth-child(2) {
+      border-top: none;
+      padding-top: 2px;
+    }
+    .gear-slot {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--sect-pill-bg);
+      color: var(--sect-pill-text);
+      border: 1px solid var(--sect-pill-border);
+    }
+    .gear-slot--orange {
+      background: rgba(180, 83, 9, 0.24);
+      color: #FDBA74;
+      border-color: rgba(251, 146, 60, 0.72);
+    }
+    .gear-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .gear-name {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.24;
+      white-space: nowrap;
+    }
+    .gear-name--orange {
+      color: #F59E0B;
+    }
+    .gear-lv {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--sect-text-secondary);
+      white-space: nowrap;
+    }
+    .gear-lv strong {
+      color: var(--sect-accent);
+      font-weight: 700;
+    }
+    .gear-lv .refine-hi {
+      color: #F59E0B;
+      font-weight: 700;
+    }
+    .gear-mod-line {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--sect-text-secondary);
+      white-space: nowrap;
+    }
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--sect-pill-bg);
+      color: var(--sect-pill-text);
+      border: 1px solid var(--sect-pill-border);
+    }
+    .gear-src-line {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--sect-text-muted);
+      white-space: nowrap;
+    }
+    .stone-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .stone-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--sect-accent);
+      opacity: 0.85;
+    }
+
+    /* 底部整行：其他属性 + 奇穴 */
+    .details-card {
+      padding: 18px 22px 20px;
+    }
+    .details-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .detail-cell {
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 0 16px;
+      border-left: 1px solid var(--sect-bar-bg);
+      white-space: nowrap;
+    }
+    .detail-cell:first-child {
+      border-left: none;
+      padding-left: 4px;
+    }
+    .detail-lbl {
+      font-size: 17px;
+      color: var(--sect-text-secondary);
+    }
+    .detail-val {
+      font-size: 23px;
+      font-weight: 700;
+    }
+
+    .talent-card {
+      padding: 18px 22px 20px;
+    }
+    .talent-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .talent-chip {
+      height: 48px;
+      padding: 0 10px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .talent-idx {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 6px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--sect-pill-bg);
+      color: var(--sect-pill-text);
+      border: 1px solid var(--sect-pill-border);
+      flex-shrink: 0;
+    }
+    .talent-name {
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .attr-footer {
+      grid-column: 2 / 4;
+      margin-top: 16px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--sect-text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <label>门派 / 心法（24 套）：
+      <select id="sectSelect"></select>
+    </label>
+    <label>上传角色名片立绘（左栏 0–523px 无框渐隐）：
+      <input id="portraitInput" type="file" accept="image/*" />
+    </label>
+    <span class="hint">骨架 A · Playwright 可直接对 <code>#attrStage</code> 截图输出 1604×1157 成品卡</span>
+  </div>
+
+  <div class="stage-scroll">
+    <div id="attrStage" class="attr-frame jx3-card-stage jx3-attr-stage" data-sect="刀宗">
+      <!-- 背后同心细光环 + 440px 喷砂门派大水印（居中于中栏正后方，透过毛玻璃折射） -->
+      <div class="jx3-watermark-layer" aria-hidden="true">
+        <div class="jx3-watermark-halo"></div>
+        <img id="watermarkEmblem" class="jx3-watermark-emblem" src="https://img.jx3box.com/image/force/213.png" alt="" />
+      </div>
+
+      <!-- 左栏 0–523px 顶到底纯开放立绘（右/底无缝渐隐，严禁叠放任何卡片或顶条） -->
+      <div class="jx3-portrait-column" id="portraitColumn" style="display:none">
+        <img id="portraitImg" alt="角色名片立绘" />
+      </div>
+
+      <div class="jx3-attr-grid">
+        <!-- 左栏占位：有立绘时完全开放透明；无立绘时呈现同心环门派展台 -->
+        <div class="jx3-attr-portrait-slot">
+          <div class="portrait-fallback" id="portraitFallback">
+            <div class="jx3-icon-well jx3-icon-well--hero">
+              <img id="fallbackIcon" src="https://img.jx3box.com/image/force/213.png" alt="门派徽印" />
+            </div>
+            <div class="portrait-fallback-note">暂无推栏名片秀 · 顶部可上传本地立绘</div>
+            <span class="jx3-sect-pill" id="fallbackTagline">刀宗 · 此心问刃 · 断浪斩尘</span>
+          </div>
+        </div>
+
+        <!-- 顶栏：严格对齐中/右两栏 [523..1566]，绝对不跨越左侧人物头冠 -->
+        <header class="jx3-attr-topbar">
+          <div class="topbar-left">
+            <div class="jx3-icon-well">
+              <img id="topbarIcon" src="https://img.jx3box.com/image/force/213.png" alt="门派徽印" />
+            </div>
+            <span class="jx3-sect-pill topbar-pill" id="topbarPill">★ 2023 贴吧成男人气第一 ★</span>
+          </div>
+          <div class="topbar-scope" id="scopeText">电信区 · 长安城 · 恶人谷</div>
+        </header>
+
+        <!-- 中栏（464px）：角色身份 + 装备分数 + 2×2 核心属性玻璃子卡 -->
+        <section class="jx3-attr-mid-col jx3-glass-panel mid-card">
+          <div class="role-head">
+            <div class="jx3-icon-well jx3-icon-well--hero">
+              <img id="heroSectIcon" src="https://img.jx3box.com/image/force/213.png" alt="心法徽印" />
+            </div>
+            <div class="role-head-meta">
+              <div class="role-name-row">
+                <span class="role-name" id="roleName">孤锋断浪</span>
+                <span class="jx3-sect-pill" id="sectSubPill">刀宗 · 孤锋诀</span>
+              </div>
+              <div class="role-id-row">
+                <span id="tongName">沧海孤舟</span>
+                <span>角色 ID 10000002</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="score-block">
+            <span class="jx3-accent-bar" style="min-height:84px"></span>
+            <div class="score-body">
+              <div class="score-top">
+                <span class="score-label">装备分数</span>
+                <span class="jx3-sect-pill">秘境挑战 · 外功DPS</span>
+              </div>
+              <div class="score-value">546,290</div>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat-row">
+              <span class="hero-stat-label">面板攻击</span>
+              <span class="hero-stat-val">88,420</span>
+            </div>
+            <div class="hero-stat-row">
+              <span class="hero-stat-label">气血上限</span>
+              <span class="hero-stat-val">1,046,800</span>
+            </div>
+          </div>
+
+          <div class="core-grid">
+            <div class="jx3-glass-subpanel core-tile">
+              <div class="core-tile-head"><span class="core-tile-bar"></span>会心</div>
+              <div class="core-tile-val">42.65%</div>
+            </div>
+            <div class="jx3-glass-subpanel core-tile">
+              <div class="core-tile-head"><span class="core-tile-bar core-tile-bar--alt"></span>会效</div>
+              <div class="core-tile-val">212.80%</div>
+            </div>
+            <div class="jx3-glass-subpanel core-tile">
+              <div class="core-tile-head"><span class="core-tile-bar"></span>破防</div>
+              <div class="core-tile-val">46.30%</div>
+            </div>
+            <div class="jx3-glass-subpanel core-tile">
+              <div class="core-tile-head"><span class="core-tile-bar core-tile-bar--alt"></span>加速</div>
+              <div class="core-tile-val">0.16%</div>
+            </div>
+          </div>
+
+          <div class="mid-footnote">武伤 6,700 · 内防 4,120</div>
+        </section>
+
+        <!-- 右栏（561px）：双列 12 件装备展柜（每列充足宽度，零省略号截断） -->
+        <section class="jx3-attr-right-col jx3-glass-panel gear-card">
+          <div class="jx3-watermark-layer jx3-watermark-layer--inline" aria-hidden="true">
+            <img id="cornerWatermark" class="jx3-watermark-corner" src="https://img.jx3box.com/image/force/213.png" alt="" />
+          </div>
+          <div class="panel-head">
+            <div class="panel-title"><span class="jx3-accent-bar"></span>装备</div>
+            <span class="jx3-sect-pill">12 件</span>
+          </div>
+          <div class="gear-grid" id="gearGrid"></div>
+        </section>
+
+        <!-- 底部整行 1：其他属性 -->
+        <section class="jx3-attr-bottom-span jx3-glass-panel details-card">
+          <div class="panel-title"><span class="jx3-accent-bar"></span>其他属性</div>
+          <div class="details-row">
+            <div class="detail-cell"><span class="detail-lbl">无双</span><span class="detail-val">54.18%</span></div>
+            <div class="detail-cell"><span class="detail-lbl">力道</span><span class="detail-val">10,685</span></div>
+            <div class="detail-cell"><span class="detail-lbl">基础攻击</span><span class="detail-val">49,610</span></div>
+            <div class="detail-cell"><span class="detail-lbl">破招</span><span class="detail-val">18,420</span></div>
+            <div class="detail-cell"><span class="detail-lbl">加速等级</span><span class="detail-val">206</span></div>
+          </div>
+        </section>
+
+        <!-- 底部整行 2：奇穴 6×2 玻璃芯片 -->
+        <section class="jx3-attr-bottom-span jx3-glass-panel talent-card">
+          <div class="panel-title"><span class="jx3-accent-bar"></span>奇穴</div>
+          <div class="talent-grid" id="talentGrid"></div>
+        </section>
+
+        <footer class="attr-footer">JX3API 配装快照 · 丝路风语 · 脱敏虚构数据示例</footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_PROFILES = {
+      "刀宗": { school: "刀宗", label: "刀宗", tagline: "此心问刃 · 断浪斩尘", honor_badge: "★ 2023 贴吧成男人气第一", kungfu: "孤锋诀", icon_url: "https://img.jx3box.com/image/force/213.png", school_icon_url: "https://img.jx3box.com/image/force/213.png" },
+      "七秀": { school: "七秀", label: "七秀", tagline: "云裳樱雪", kungfu: "云裳心经", icon_url: "https://img.jx3box.com/image/force/5.png", school_icon_url: "https://img.jx3box.com/image/force/5.png" },
+      "藏剑": { school: "藏剑", label: "藏剑", tagline: "西湖鎏金", kungfu: "山居剑意", icon_url: "https://img.jx3box.com/image/force/8.png", school_icon_url: "https://img.jx3box.com/image/force/8.png" },
+      "纯阳": { school: "纯阳", label: "纯阳", tagline: "太虚雪霁", kungfu: "纯阳", icon_url: "https://img.jx3box.com/image/force/4.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "紫霞功": { school: "纯阳", label: "气纯", tagline: "紫霞云岚", kungfu: "紫霞功", icon_url: "https://img.jx3box.com/image/xf/10014.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "太虚剑意": { school: "纯阳", label: "剑纯", tagline: "太虚霜锋", kungfu: "太虚剑意", icon_url: "https://img.jx3box.com/image/xf/10015.png", school_icon_url: "https://img.jx3box.com/image/force/4.png" },
+      "长歌": { school: "长歌", label: "长歌", tagline: "青竹松风", kungfu: "莫问", icon_url: "https://img.jx3box.com/image/force/22.png", school_icon_url: "https://img.jx3box.com/image/force/22.png" },
+      "蓬莱": { school: "蓬莱", label: "蓬莱", tagline: "烟海承霁", kungfu: "凌海诀", icon_url: "https://img.jx3box.com/image/force/24.png", school_icon_url: "https://img.jx3box.com/image/force/24.png" },
+      "北天药宗": { school: "北天药宗", label: "北天药宗", tagline: "灵素青囊", kungfu: "无方", icon_url: "https://img.jx3box.com/image/force/212.png", school_icon_url: "https://img.jx3box.com/image/force/212.png" },
+      "万灵山庄": { school: "万灵山庄", label: "万灵山庄", tagline: "晨曦森境", kungfu: "山海心诀", icon_url: "https://img.jx3box.com/image/force/214.png", school_icon_url: "https://img.jx3box.com/image/force/214.png" },
+      "段氏": { school: "段氏", label: "段氏", tagline: "云岚玉风", kungfu: "周天功", icon_url: "https://img.jx3box.com/image/force/215.png", school_icon_url: "https://img.jx3box.com/image/force/215.png" },
+      "少林": { school: "少林", label: "少林", tagline: "禅意檀金", kungfu: "易筋经", icon_url: "https://img.jx3box.com/image/force/1.png", school_icon_url: "https://img.jx3box.com/image/force/1.png" },
+      "大侠": { school: "大侠", label: "大侠", tagline: "素简江湖", kungfu: "大侠", icon_url: "https://img.jx3box.com/image/force/0.png", school_icon_url: "https://img.jx3box.com/image/force/0.png" },
+      "明教": { school: "明教", label: "明教", tagline: "日月圣火", kungfu: "焚影圣诀", icon_url: "https://img.jx3box.com/image/force/10.png", school_icon_url: "https://img.jx3box.com/image/force/10.png" },
+      "万花": { school: "万花", label: "万花", tagline: "墨韵幽兰", kungfu: "花间游", icon_url: "https://img.jx3box.com/image/force/2.png", school_icon_url: "https://img.jx3box.com/image/force/2.png" },
+      "唐门": { school: "唐门", label: "唐门", tagline: "玄靛千机", kungfu: "惊羽诀", icon_url: "https://img.jx3box.com/image/force/7.png", school_icon_url: "https://img.jx3box.com/image/force/7.png" },
+      "苍云": { school: "苍云", label: "苍云", tagline: "玄铁赤盾", kungfu: "分山劲", icon_url: "https://img.jx3box.com/image/force/21.png", school_icon_url: "https://img.jx3box.com/image/force/21.png" },
+      "霸刀": { school: "霸刀", label: "霸刀", tagline: "霜紫雷刀", kungfu: "北傲诀", icon_url: "https://img.jx3box.com/image/force/23.png", school_icon_url: "https://img.jx3box.com/image/force/23.png" },
+      "凌雪阁": { school: "凌雪阁", label: "凌雪阁", tagline: "隐龙绯刃", kungfu: "隐龙诀", icon_url: "https://img.jx3box.com/image/force/25.png", school_icon_url: "https://img.jx3box.com/image/force/25.png" },
+      "衍天宗": { school: "衍天宗", label: "衍天宗", tagline: "星穹太玄", kungfu: "太玄经", icon_url: "https://img.jx3box.com/image/force/211.png", school_icon_url: "https://img.jx3box.com/image/force/211.png" },
+      "天策": { school: "天策", label: "天策", tagline: "铁甲朱旗", kungfu: "傲血战意", icon_url: "https://img.jx3box.com/image/force/3.png", school_icon_url: "https://img.jx3box.com/image/force/3.png" },
+      "五毒": { school: "五毒", label: "五毒", tagline: "苗疆幽蛊", kungfu: "毒经", icon_url: "https://img.jx3box.com/image/force/6.png", school_icon_url: "https://img.jx3box.com/image/force/6.png" },
+      "丐帮": { school: "丐帮", label: "丐帮", tagline: "烈酒琥珀", kungfu: "笑尘诀", icon_url: "https://img.jx3box.com/image/force/9.png", school_icon_url: "https://img.jx3box.com/image/force/9.png" },
+      "无相楼": { school: "无相楼", label: "无相楼", tagline: "绯金戏影", kungfu: "幽罗引", icon_url: "https://img.jx3box.com/image/school/39.png", school_icon_url: "https://img.jx3box.com/image/school/39.png" }
+    };
+
+    const DEMO_GEARS = [
+      { slot: "帽", name: "断潮·孤锋冠", lv: "28400 品", ref: "+6", tag: "大附魔", mod: "会破 · 附·破防", stones: 2, src: "一之窟 · 25人英雄" },
+      { slot: "衣", name: "断潮·孤锋甲", lv: "28400 品", ref: "+6", tag: "大附魔", mod: "破无 · 附·攻击", stones: 2, src: "一之窟 · 25人英雄" },
+      { slot: "腰", name: "沧溟·镇海带", lv: "29800 品", ref: "+6", tag: "大附魔", mod: "会无 · 附·破招", stones: 2, src: "一之窟 · 精简" },
+      { slot: "腕", name: "断潮·孤锋护手", lv: "28400 品", ref: "+6", tag: "大附魔", mod: "破无 · 附·会效", stones: 2, src: "一之窟 · 25人英雄" },
+      { slot: "裤", name: "沧溟·破浪裳", lv: "29800 品", ref: "+6", tag: "", mod: "会破 · 附·无双", stones: 2, src: "一之窟 · 精简" },
+      { slot: "鞋", name: "断潮·孤锋靴", lv: "28400 品", ref: "+6", tag: "大附魔", mod: "会无 · 附·攻击", stones: 2, src: "一之窟 · 25人英雄" },
+      { slot: "链", name: "惊涛裂岸链", lv: "28400 品", ref: "+6", tag: "", mod: "会破 · 附·加速", stones: 1, src: "一之窟 · 25人英雄" },
+      { slot: "坠", name: "横江斩浪坠", lv: "28400 品", ref: "+6", tag: "", mod: "破无 · 附·破防", stones: 1, src: "特效腰坠" },
+      { slot: "戒", name: "归墟星陨戒", lv: "29800 品", ref: "+6", tag: "", mod: "纯无 · 附·无双", stones: 0, src: "一之窟 · 精简" },
+      { slot: "戒", name: "潮生听雪戒", lv: "28400 品", ref: "+6", tag: "", mod: "会破 · 附·破防", stones: 0, src: "一之窟 · 25人英雄" },
+      { slot: "暗", name: "寒锋暗器囊", lv: "28400 品", ref: "+6", tag: "", mod: "破无 · 附·破招", stones: 1, src: "一之窟 · 25人英雄" },
+      { slot: "武", name: "沧浪破军·唐刀", lv: "30200 品", ref: "+8", tag: "五彩·陆级", mod: "会破 · 附·武伤", stones: 3, src: "稀世神兵 · 130级", orange: true }
+    ];
+
+    const DEMO_TALENTS = ["连兵", "错骨", "威声", "放皓", "电掣", "聚疏", "斩颓", "长溯", "周流", "绝地", "亘绝", "截辕"];
+
+    document.getElementById("gearGrid").innerHTML = DEMO_GEARS.map((g) => {
+      const dots = g.stones ? `<span class="stone-dots">${'<span class="stone-dot"></span>'.repeat(g.stones)}</span>` : "";
+      const refHtml = g.ref === "+8" ? `<span class="refine-hi">精炼 ${g.ref}</span>` : `精炼 ${g.ref}`;
+      const tagHtml = g.tag ? `<span class="mini-tag">${g.tag}</span>` : "";
+      return `
+        <div class="gear-item">
+          <div class="gear-slot ${g.orange ? "gear-slot--orange" : ""}">${g.slot}</div>
+          <div class="gear-info">
+            <div class="gear-name ${g.orange ? "gear-name--orange" : ""}">${g.name}</div>
+            <div class="gear-lv"><strong>${g.lv}</strong> · ${refHtml}</div>
+            <div class="gear-mod-line">${tagHtml}<span>${g.mod}</span></div>
+            <div class="gear-src-line">${dots}<span>${g.src}</span></div>
+          </div>
+        </div>`;
+    }).join("");
+
+    document.getElementById("talentGrid").innerHTML = DEMO_TALENTS.map((name, idx) => `
+      <div class="jx3-glass-subpanel talent-chip">
+        <span class="talent-idx">${String(idx + 1).padStart(2, "0")}</span>
+        <span class="talent-name">${name}</span>
+      </div>`).join("");
+
+    let profileCatalog = { ...FALLBACK_PROFILES };
+    const select = document.getElementById("sectSelect");
+    const stage = document.getElementById("attrStage");
+
+    function applySect(key) {
+      const p = profileCatalog[key] || FALLBACK_PROFILES["刀宗"];
+      stage.setAttribute("data-sect", key);
+      const schoolIcon = p.school_icon_url || p.icon_url;
+      const heroIcon = p.icon_url || schoolIcon;
+      document.getElementById("topbarIcon").src = schoolIcon;
+      document.getElementById("heroSectIcon").src = heroIcon;
+      document.getElementById("fallbackIcon").src = heroIcon;
+      document.getElementById("watermarkEmblem").src = schoolIcon;
+      document.getElementById("cornerWatermark").src = schoolIcon;
+
+      const labelHead = p.label && p.label !== p.school ? `${p.school} · ${p.label}` : p.school;
+      const tagline = `${labelHead} · ${p.tagline}`;
+      const honor = p.honor_badge ? (p.honor_badge.endsWith("★") ? p.honor_badge : `${p.honor_badge} ★`) : "";
+      document.getElementById("topbarPill").textContent = honor || tagline;
+      document.getElementById("fallbackTagline").textContent = tagline;
+      const kf = p.kungfu || (FALLBACK_PROFILES[key] && FALLBACK_PROFILES[key].kungfu) || p.label;
+      document.getElementById("sectSubPill").textContent = kf && kf !== p.school ? `${p.school} · ${kf}` : p.school;
+    }
+
+    function populateSelect() {
+      select.innerHTML = "";
+      Object.keys(FALLBACK_PROFILES).forEach((key) => {
+        const p = profileCatalog[key] || FALLBACK_PROFILES[key];
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = `${p.label || key} · ${p.tagline}`;
+        select.appendChild(opt);
+      });
+      select.value = "刀宗";
+      applySect("刀宗");
+    }
+
+    select.addEventListener("change", () => applySect(select.value));
+
+    document.getElementById("portraitInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      document.getElementById("portraitImg").src = url;
+      document.getElementById("portraitColumn").style.display = "block";
+      document.getElementById("portraitFallback").style.display = "none";
+    });
+
+    populateSelect();
+    fetch("./sect-icons.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!json || !json.profiles) return;
+        Object.keys(json.profiles).forEach((k) => {
+          profileCatalog[k] = { ...(FALLBACK_PROFILES[k] || {}), ...json.profiles[k] };
+        });
+        applySect(select.value);
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
